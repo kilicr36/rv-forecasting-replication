@@ -1,12 +1,13 @@
 # Replication package: 40-stock results (rv5 and realized kernel)
 
-**Paper:** Rehim Kılıç, *Linear and Nonlinear Econometric Models versus Machine-Learning Models:
-Evidence from Realized-Volatility Forecasting*, accepted for publication at the *International Journal of Forecasting*.
-**Author and contact:** Rehim Kılıç, Federal Reserve Board, Washington, DC, USA — rehim.kilic@frb.gov
+* **Paper:** Rehim Kılıç, *Linear and Nonlinear Econometric Models versus Machine-Learning Models:
+Evidence from Realized-Volatility Forecasting*, conditionally accepted for publication in the *International Journal of Forecasting*.
+* **Author and contact:** Rehim Kılıç, Federal Reserve Board, Washington, DC, USA — rehim.kilic@frb.gov
 
-
-**Package assembled:** 2026-12-17.
-**Licence:** see Section 9.
+* **Package assembled:** 2026-12-18.
+* **Code repository:** https://github.com/kilicr36/rv-forecasting-replication
+* **Forecast archives (Section 4.2):** Zenodo, https://doi.org/10.5281/zenodo.25307214
+* **Licence:** code under the MIT License (`LICENSE`); data under their providers' terms (Section 9).
 
 This package reproduces every **individual-equity** result of the paper (manuscript and Online
 Appendix) for the 40 VOLARE stocks, for both realized measures: 5-minute realized variance
@@ -69,6 +70,7 @@ Unzip the package to any folder. The scripts call it the **replication root**; t
 ```
 <root>/
 ├── README.md                  this file
+├── LICENSE                    MIT License (code)
 ├── KNOWN\_ISSUES.md            what is excluded, and why
 ├── requirements.txt           pinned Python packages
 ├── run\_replication.bat        one-command run for Windows (Section 6.0)
@@ -147,7 +149,7 @@ SHA-256 checksum (`data/SHA256SUMS.txt`). In short:
 |`data/common/US\_CISS\_Data.csv`|U.S. New CISS (systemic stress)|ECB Data Portal, public|model scripts, Table 1|
 |`data/common/EPU\_Index.csv`|Daily U.S. Economic Policy Uncertainty|Baker, Bloom and Davis via FRED (`USEPUINDXD`), public|model scripts, Table 1|
 |`data/common/GPR.csv`|AI geopolitical-risk index (`GPR\_AI`)|Iacoviello and Tong (2026), public|model scripts, Table 1|
-|`data/stocks/TAQ\_Data/<TICKER>\_RV.csv`|Daily RV built from NYSE TAQ, 10 stocks|**Not included.** NYSE TAQ via WRDS (subscription required); the author's files cannot be redistributed. WRDS subscribers can build them (data/README.md, Section 1)|Online Appendix J only|
+|`data/stocks/TAQ\_Data/<TICKER>\_RV.csv`|Daily RV built from NYSE TAQ, 32 stocks|**Not included.** NYSE TAQ via WRDS (subscription required); the author's files cannot be redistributed. WRDS subscribers can build them (data/README.md, Section 1)|Online Appendix J only|
 
 About the public `data-2025-11-26.csv`:
 
@@ -167,12 +169,15 @@ forecasting samples end on 2025-11-25.
 
 All forecast-based results (Section 5.3, Tables 10, 11, A3, A4, H1–H36, I1–I18) are built from
 the daily forecast files of the ten models. Re-estimating them takes weeks of CPU, so the
-author's forecasts ship as two archives next to this package:
+author's forecasts are archived on Zenodo, https://doi.org/10.5281/zenodo.25307214:
 
-|Archive|Unzip to|Made by|Used by|
+|Archive(s) on Zenodo|Unzip to|Made by|Used by|
 |-|-|-|-|
-|`forecasts\_rv5\_Results-X.zip`|`results/forecasts/Results-X/`|Step 2 (ten model scripts, rv5 target, both windows)|Step 3|
-|`forecasts\_rk\_Results-X-rk.zip`|`results/forecasts/Results-X-rk/`|Step 4 (ten model scripts, rk target, rolling window)|Step 5|
+|`forecasts\_rv5\_\*.zip` (rv5 forecasts; may be split into several parts)|`results/forecasts/Results-X/`|Step 2 (ten model scripts, rv5 target, both windows)|Step 3|
+|`forecasts\_rk\_\*.zip` (rk forecasts; may be split into several parts)|`results/forecasts/Results-X-rk/`|Step 4 (ten model scripts, rk target, rolling window)|Step 5|
+
+If a measure is split into several zip files (for example one per model), unzip all of them into
+the same folder: each part holds whole `<MODEL>` folders, so the parts do not overlap.
 
 Each archive holds, per model, ticker, window and horizon, the folder
 `<MODEL>/<TICKER>/<window>/yearly/h<h>/` with the daily forecasts (`\*\_daily.csv`), the period and
@@ -220,8 +225,8 @@ These changes were made during the replication check and are part of the scripts
 They are needed for the published numbers:
 
 * `MSHAR.py`: when the Markov-switching fit converges to a degenerate optimum (non-finite
-log-likelihood or NaN forecasts), it retries from 20 random starting values (seed 12345) and,
-if that also fails, falls back to the linear HAR-X forecast.
+log-likelihood or NaN forecasts), it retries from 20 random starting values (seed 12345). Without this, whole test years
+were silently missing for 14 tickers.
 * `stocks\_40\_cross\_sectional.py`: also searches window-length folders such as `rolling5y`, so the
 rolling ARFIMA forecasts are found.
 * `stocks\_rv\_plots\_revised\_shaded\_acf\_all40.py`: switch `INCLUDE\_SP500` (environment variable
@@ -231,20 +236,6 @@ variable `TABLE1\_INCLUDE\_SP500`). Without S\&P 500 data it skips the six S\&P 
 the S\&P row of Table C2, and computes the other Panel A rows on the `table1\_sample` dates.
 * HAR, MSHAR and XGB screen 18 Elastic Net candidates (the 16 common predictors plus the stock's
 Δlog volume and Δlog trades), as in the published tables.
-
-### 5.3 Scripts in `scripts/not\_used/`
-
-These scripts are kept for completeness but are not needed for the targets of this package.
-
-|Script|Why not needed|
-|-|-|
-|`build\_stock40\_paper\_tables.py`|earlier version of `build\_stock40\_paper\_tables\_all.py` (no MAE/QLIKE companion tables). Same Tables 10, 11, A3, A4|
-|`stocks\_40\_cross\_sectional\_postprocess.py`|older version of `stocks\_40\_cross\_sectional.py`. It does not recognize the ticker-prefixed output names and stops with `KeyError: 'window'`|
-|`check\_aligned\_gaps.py`|diagnostic used to find the MSHAR gaps that the MSHAR fix removed|
-|`stocks\_40\_variance\_scale\_qlike\_robustness.py`|variance-scale QLIKE for the stocks; Table A6 in the paper is S\&P 500 only|
-|`compute\_referee\_summary\_stats\_rv\_harx.py`, `compute\_daily\_rv\_summary\_stats\_standalone.py`, `compute\_model\_sample\_summary\_stats\_standalone.py`|other summary statistics, not in the paper; they also need the full S\&P 500 file|
-|`vol\_acf\_analysis.py`|S\&P 500 ACF analysis; imports modules that are not in the package|
-|`models\_diagnoistics\_report.py`, `models\_x\_diagnoistics\_report.py`, `models\_x\_diagnoistics\_report\_model.py`, `build\_feature\_importance\_figures.py`|ML diagnostic figures of Appendices D and E (S\&P 500 runs)|
 
 ## 6\. Run order
 
@@ -471,13 +462,14 @@ cells and in ranks that hinge on them; the conclusions should not change.
 (N = 2,766 per ticker). The forecasting samples end on 2025-11-25, the last date of
 `data-2025-11-26.csv`. The first forecast year is 2020; the rolling window is 5 years; models
 are re-estimated yearly.
-* **ML grids.** The ML scripts use their in-script hyperparameter grids (narrower than Table B1 for stocks given the longer compute time faced).
+* **ML grids.** The ML scripts use their in-script hyperparameter grids (narrower than Table B1).
 
 See [KNOWN\_ISSUES.md](KNOWN_ISSUES.md) for what is excluded and why.
 
 ## 9\. Licence and citation
 
-* **Code:** licence to be added by the author (`LICENSE`).
+* **Code:** MIT License, see `LICENSE`. The licence covers the code in `scripts/`, the run scripts
+and the patch; it does not cover the third-party data in `data/`.
 * **Data:** the third-party files in `data/` remain under their providers' terms (see
 [data/README.md](data/README.md)); cite the providers when you use them. Cite VOLARE as
 Cipollini, F., Cruciani, G., Gallo, G. M., Insana, A., Otranto, E., Spagnolo, F. (2026),
